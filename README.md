@@ -22,6 +22,16 @@ Sau khi mở trên điện thoại: Chrome/Android → menu → “Cài đặt �
 
 Sửa file `.md` rồi chạy: `node scripts/parse.mjs "đường dẫn/file.md" src/data` (tạo lại `parts.json`, `vocab.json`).
 
+## Đề nghe có audio thật (Part 1–4)
+
+Đề nằm ở `scripts/listening/set1.mjs` (nội dung tự soạn). Tạo mp3 và `src/data/listening.json`:
+
+```bash
+node scripts/build-audio.mjs        # cần Internet và ffmpeg; kết quả vào public/audio/
+```
+
+Thêm đề mới: copy `set1.mjs` thành `set2.mjs`, đổi `id`, nội dung, rồi chạy lại lệnh trên. Giọng đọc dùng dịch vụ TTS của Microsoft Edge qua thư viện `msedge-tts` (không chính thức, dùng cá nhân).
+
 ## Tính năng thông minh
 
 - Ôn cách quãng: Chưa nhớ → 10 phút; Đã nhớ → 1, 3, 7, 14, 30 ngày (có nhiễu nhẹ để tránh dồn thẻ). Rất dễ nhảy 2 bậc. Thẻ sai ≥ 3 lần tự gắn “khó”.

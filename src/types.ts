@@ -9,7 +9,7 @@ export interface Vocab { id: number; word: string; day: number; meaning: string;
 
 export interface Q {
   id: string; part: string; partName: string; topic: string; kind: 'vocab' | 'practice' | 'drill';
-  stem: string; ctx?: string; script?: string; opts: string[]; a: number; full?: string; vi?: string; hint?: string; why?: string; listening: boolean; vocabId?: number;
+  stem: string; ctx?: string; script?: string; opts: string[]; a: number; full?: string; vi?: string; hint?: string; why?: string; listening: boolean; vocabId?: number; audio?: string; scene?: string; blind?: boolean;
 }
 export interface Card { stage: number; due: number; lapses: number; reps: number; hard?: boolean; last: number }
 export interface QRec { n: number; ok: number; box: number; due: number; wrong: boolean; last: number }
@@ -19,3 +19,7 @@ export interface Settings {
 }
 export interface TestRec { t: number; score: number; total: number; secs: number; byPart: Record<string, [number, number]> }
 export interface Progress { v: 1; cards: Record<number, Card>; qs: Record<string, QRec>; log: Record<string, DayLog>; settings: Settings; xp: number; tests: TestRec[] }
+
+export interface LQ { n: number; stem: string; opts: string[]; a: number; why: string }
+export interface LGroup { id: string; scene?: string; gist: string; audio: string; script?: [string, string][]; qs: LQ[] }
+export interface LSet { id: string; title: string; desc: string; parts: { part: string; title: string; groups: LGroup[] }[] }

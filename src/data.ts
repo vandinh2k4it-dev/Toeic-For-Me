@@ -41,3 +41,17 @@ for (const v of vocab) {
 export const days = [...new Set(vocab.map((v) => v.day))].sort((a, b) => (a || 99) - (b || 99));
 export const dayLabel = (d: number) => (d === 0 ? 'Trang rời 25–39' : `Ngày ${d}`);
 export const partTitle = (id: string) => { const p = parts.find((x) => x.id === id); return p ? `${p.name} · ${p.title}` : id; };
+
+// ---- Đề nghe có audio thật ----
+import listenJson from './data/listening.json';
+import type { LSet } from './types';
+export const listenSets = listenJson as unknown as LSet[];
+export const listenQ = (setId: string, n: number) => `lt-${setId}-${n}`;
+for (const s of listenSets) for (const pt of s.parts) {
+  const name = parts.find((x) => x.id === pt.part)?.name ?? pt.part;
+  for (const g of pt.groups) for (const q of g.qs) {
+    const script = pt.part === 'part3' || pt.part === 'part4'
+      ? (g.script ?? []).map(([sp, t]) => (sp === 'M' ? 'Man: ' : sp === 'W' ? 'Woman: ' : '') + t).join(NL) : undefined;
+    qById.set(listenQ(s.id, q.n), { id: listenQ(s.id, q.n), part: pt.part, partName: name, topic: s.title, kind: 'drill', stem: q.stem, opts: q.opts, a: q.a, why: q.why, listening: true, audio: g.audio, scene: g.scene, blind: pt.part === 'part1' || pt.part === 'part2', script });
+  }
+}
