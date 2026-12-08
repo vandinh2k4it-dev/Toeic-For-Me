@@ -6,24 +6,27 @@ import { Blank } from './QuestionView';
 import { gradeCard, type Grade } from '../srs';
 import { actions, useProgress } from '../store';
 import { fmtDue } from '../util';
-import { speak } from '../tts';
+import { speak, stop } from '../tts';
 import { play } from '../sfx';
 
 export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; onGrade: (g: Grade) => void }) {
   const p = useProgress(); const dir = p.settings.dir;
   const [flip, setFlip] = useState(false);
-  const sfxFlip = (f: boolean) => { play('flip'); setFlip(f); };
+  const auto = p.settings.autoSpeak;
+  const sfxFlip = (f: boolean) => { play('flip'); setFlip(f); if (f && auto) speak(v.word, p.settings.rate); };
+  const toggleAuto = () => { actions.setSettings({ autoSpeak: !auto }); if (!auto) speak(v.word, p.settings.rate); else stop(); };
   const grade = (g: Grade) => { play(g); onGrade(g); };
-  useEffect(() => { setFlip(false); if (p.settings.autoSpeak && dir !== 'vi-en') speak(v.word, p.settings.rate); }, [v.id]);
+  useEffect(() => { setFlip(false); }, [v.id]);
   const prev = (g: Grade) => fmtDue(gradeCard(card, g).due);
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); play('flip'); setFlip((f) => !f); }
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); sfxFlip(!flip); }
       else if (flip && e.key === '1') grade('again'); else if (flip && e.key === '2') grade('good'); else if (flip && e.key === '3') grade('easy');
       else if (e.key.toLowerCase() === 'h') actions.toggleHard(v.id);
+      else if (e.key.toLowerCase() === 'p') toggleAuto();
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
-  }, [flip, v.id, onGrade]);
+  }, [flip, v.id, onGrade, auto]);
   const hard = p.cards[v.id]?.hard;
   const front = dir === 'cloze'
     ? <><p className="cloze"><Blank text={v.q} /></p><p className="muted">Điền từ còn thiếu</p></>
@@ -31,6 +34,7 @@ export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; 
     : <><p className="big word">{v.word}</p><div onClick={(e) => e.stopPropagation()}><Speak text={v.word} /></div><p className="muted">Tự nhớ nghĩa rồi bấm Lật thẻ</p></>;
   return (
     <div className="card-wrap">
+      <div className="card-tools"><button type="button" className={`switch ${auto ? 'on' : ''}`} role="switch" aria-checked={auto} onClick={toggleAuto} title="Phím tắt: P"><i /><span>Phát âm khi lật thẻ</span></button></div>
       <div className={`flash ${flip ? 'flipped' : ''}`} onClick={() => sfxFlip(!flip)} role="button" tabIndex={0} aria-label="Lật thẻ">
         <div className="face front">{front}</div>
         <div className="face back" onClick={(e) => e.stopPropagation()} aria-hidden={!flip}>
