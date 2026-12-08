@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { actions, useProgress } from '../store';
 import { ttsSupported, speak } from '../tts';
+import { play, type Sfx } from '../sfx';
 
 export default function Settings() {
   const p = useProgress(); const s = p.settings; const file = useRef<HTMLInputElement>(null); const [msg, setMsg] = useState('');
@@ -16,6 +17,12 @@ export default function Settings() {
         <h3>Mục tiêu</h3>
         {num('Mục tiêu mỗi ngày', 'goal', 10, 200, 10, 'số thẻ + câu hỏi')}
         {num('Từ mới mỗi ngày', 'newPerDay', 0, 60, 3, 'giới hạn để không bị quá tải lịch ôn')}
+      </section>
+      <section className="card-s">
+        <h3>Âm thanh</h3>
+        <label className="field"><span>Hiệu ứng âm thanh<small>Tiếng lật thẻ, đúng/sai, hoàn thành, lên cấp</small></span><input type="checkbox" checked={s.sound} onChange={(e) => { actions.setSettings({ sound: e.target.checked }); if (e.target.checked) setTimeout(() => play('ok'), 50); }} /></label>
+        <label className="field"><span>Âm lượng<small>{Math.round(s.volume * 100)}%</small></span><input type="range" min="0.1" max="1" step="0.1" value={s.volume} disabled={!s.sound} onChange={(e) => actions.setSettings({ volume: +e.target.value })} onPointerUp={() => play('good')} /></label>
+        <div className="row">{([['flip', 'Lật thẻ'], ['ok', 'Đúng'], ['bad', 'Sai'], ['finish', 'Hoàn thành'], ['levelup', 'Lên cấp']] as [Sfx, string][]).map(([k, l]) => <button key={k} className="btn small" onClick={() => play(k, true)}>{l}</button>)}</div>
       </section>
       <section className="card-s">
         <h3>Thẻ ghi nhớ</h3>

@@ -15,6 +15,7 @@ const P: Record<string, string> = {
   arrow: 'M5 12h14M13 6l6 6-6 6',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   bolt: 'M13 3 5 14h6l-1 7 8-11h-6z',
+  mutei: 'M11 5 6 9H3v6h3l5 4zM16 9l6 6M22 9l-6 6',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
 export default function Icon({ n, s = 20 }: { n: keyof typeof P | string; s?: number }) {

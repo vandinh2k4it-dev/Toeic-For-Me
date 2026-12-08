@@ -2,9 +2,11 @@ import { useSyncExternalStore } from 'react';
 import type { Progress, Settings, DayLog, Q, TestRec } from './types';
 import { gradeCard, gradeQ, type Grade } from './srs';
 import { dayKey, DAY } from './util';
+import { play, setSfxConfig } from './sfx';
+import { toast } from './ui';
 
 const KEY = 'toeic.v1';
-export const defaultSettings: Settings = { goal: 40, newPerDay: 12, dir: 'en-vi', rate: 0.9, theme: 'auto', autoSpeak: false, sound: true };
+export const defaultSettings: Settings = { goal: 40, newPerDay: 12, dir: 'en-vi', rate: 0.9, theme: 'auto', autoSpeak: false, sound: true, volume: 0.7 };
 const blank = (): Progress => ({ v: 1, cards: {}, qs: {}, log: {}, settings: { ...defaultSettings }, xp: 0, tests: [] });
 
 function load(): Progress {
@@ -18,14 +20,24 @@ function load(): Progress {
 let state: Progress = load();
 const subs = new Set<() => void>();
 function commit(next: Progress) {
+  const prev = state;
   state = next;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* quota */ }
   applyTheme(); subs.forEach((f) => f());
+  celebrate(prev, next);
 }
 export const getState = () => state;
+function celebrate(a: Progress, b: Progress) {
+  if (b.xp <= a.xp) return;
+  const l0 = levelOf(a.xp).lv, l1 = levelOf(b.xp).lv; const k = dayKey();
+  const d = (p: Progress) => (p.log[k]?.cards ?? 0) + (p.log[k]?.qs ?? 0);
+  if (l1 > l0) setTimeout(() => { play('levelup'); toast('Lên cấp ' + l1 + '!', 'level', 'Tiếp tục phát huy nhé'); }, 450);
+  else if (d(a) < b.settings.goal && d(b) >= b.settings.goal) setTimeout(() => { play('goal'); toast('Đạt mục tiêu hôm nay', 'ok', d(b) + '/' + b.settings.goal + ' lượt ôn'); }, 450);
+}
 export function useProgress(): Progress { return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => state); }
 
 export function applyTheme() {
+  setSfxConfig(state.settings.sound, state.settings.volume);
   const t = state.settings.theme;
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
 }

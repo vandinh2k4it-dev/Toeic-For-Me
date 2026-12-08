@@ -8,6 +8,7 @@ import Speak from '../components/Speak';
 import { mastery, masteryLabel } from '../srs';
 import { fmtDue, lev, norm, shuffle, dayKey } from '../util';
 import { speak } from '../tts';
+import { play } from '../sfx';
 import type { Vocab as V } from '../types';
 import { go } from '../router';
 import { Blank } from '../components/QuestionView';
@@ -109,7 +110,7 @@ function TypeRunner({ ids, dict, title }: { ids: number[]; dict: boolean; title:
     if (res) { setI(i + 1); return; }
     const a = norm(val), b = norm(v.word);
     const r = a === b ? 'ok' : a && lev(a, b) <= (b.length > 5 ? 2 : 1) && b.length > 3 ? 'near' : 'bad';
-    setRes(r); score.current.n++; if (r === 'ok') score.current.ok++;
+    setRes(r); play(r === 'ok' ? 'ok' : 'bad'); score.current.n++; if (r === 'ok') score.current.ok++;
     actions.review(v.id, r === 'ok' ? (hint ? 'good' : 'easy') : 'again');
     if (r !== 'ok') speak(v.word, 0.8);
   };

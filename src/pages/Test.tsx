@@ -6,6 +6,7 @@ import Icon from '../components/Icon';
 import { actions, useProgress } from '../store';
 import { pct, shuffle } from '../util';
 import { stop } from '../tts';
+import { play } from '../sfx';
 
 const SCOPES: [string, string, string[]][] = [['all', 'Tổng hợp 7 Part', sortedParts.map((p) => p.id)], ['listen', 'Listening (Part 1–4)', ['part1', 'part2', 'part3', 'part4']], ['read', 'Reading (Part 5–7)', ['part5', 'part6', 'part7']], ['part5', 'Chỉ Part 5', ['part5']]];
 const L = 'ABCD';
@@ -40,6 +41,7 @@ function Exam({ qs, onExit }: { qs: Q[]; onExit: () => void }) {
   const [ans, setAns] = useState<Record<string, number>>({}); const [i, setI] = useState(0); const [done, setDone] = useState(false);
   const t0 = useRef(Date.now()); const [sec, setSec] = useState(0); const saved = useRef(false);
   useEffect(() => { if (done) return; const t = setInterval(() => setSec(Math.round((Date.now() - t0.current) / 1000)), 1000); return () => clearInterval(t); }, [done]);
+  useEffect(() => { if (done) play('finish'); }, [done]);
   const answered = Object.keys(ans).length;
   const result = useMemo(() => {
     if (!done) return null; const byPart: Record<string, [number, number]> = {}; let ok = 0;

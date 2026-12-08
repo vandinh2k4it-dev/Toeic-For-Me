@@ -3,12 +3,14 @@ import { buildSession, dueCards, dueQs, newCards, wrongQs, weakParts } from '../
 import { vocab } from '../data';
 import Icon from '../components/Icon';
 import { pct } from '../util';
+import { Num } from '../components/Fx';
+import { play } from '../sfx';
 
 export function Ring({ v, size = 96, label, sub }: { v: number; size?: number; label?: string; sub?: string }) {
   const r = size / 2 - 7, c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${Math.round(v * 100)}%`}>
-      <circle cx={size / 2} cy={size / 2} r={r} className="ring-bg" /><circle cx={size / 2} cy={size / 2} r={r} className="ring-fg" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, v))} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <circle cx={size / 2} cy={size / 2} r={r} className="ring-bg" /><circle cx={size / 2} cy={size / 2} r={r} className="ring-fg" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, v))} style={{ ['--c' as string]: c }} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       <text x="50%" y={sub ? '47%' : '54%'} textAnchor="middle" className="ring-t">{label}</text>{sub && <text x="50%" y="66%" textAnchor="middle" className="ring-s">{sub}</text>}
     </svg>
   );
@@ -23,25 +25,26 @@ export default function Home() {
   return (
     <div className="page">
       <header className="hero">
+        <span className="hero-ghost" aria-hidden="true">TOEIC · LISTENING · READING · TOEIC · LISTENING · READING ·</span>
         <div>
           <p className="eyebrow">{hi}</p>
-          <h1>{done >= p.settings.goal ? 'Đã đạt mục tiêu hôm nay' : done > 0 ? 'Tiếp tục nào' : 'Sẵn sàng ôn TOEIC?'}</h1>
+          <h1><span className="mask"><span>{done >= p.settings.goal ? <>Đã đạt <em>mục tiêu</em></> : done > 0 ? <>Tiếp tục <em>nào</em></> : <>Sẵn sàng <em>ôn TOEIC</em>?</>}</span></span></h1>
           <p className="muted">Cấp {lv.lv} · {p.xp} XP · cần {lv.need - lv.into} XP để lên cấp</p>
           <div className="bar thin"><i style={{ width: `${pct(lv.into, lv.need)}%` }} /></div>
         </div>
         <Ring v={done / p.settings.goal} label={`${done}/${p.settings.goal}`} sub="hôm nay" />
       </header>
 
-      <a className="cta" href="#/session">
+      <a className="cta" href="#/session" onClick={() => play('start')}>
         <div><b>Phiên học thông minh</b><span>{session.length ? `${session.length} mục: thẻ đến hạn, từ mới, câu sai và Part yếu — trộn xen kẽ` : 'Hôm nay không còn gì đến hạn. Bạn có thể học thêm từ mới.'}</span></div>
         <Icon n="arrow" s={26} />
       </a>
 
       <div className="tiles">
-        <a className="tile" href="#/vocab/flash/due"><b>{due}</b><span>từ đến hạn ôn</span></a>
-        <a className="tile" href="#/vocab/flash/new"><b>{fresh}</b><span>từ chưa học</span></a>
-        <a className="tile" href="#/learn/wrong"><b>{wrong}</b><span>câu sai cần ôn</span></a>
-        <div className="tile"><b><Icon n="flame" s={22} /> {streak}</b><span>ngày liên tiếp</span></div>
+        <a className="tile" href="#/vocab/flash/due"><b><Num n={due} /></b><span>từ đến hạn ôn</span></a>
+        <a className="tile" href="#/vocab/flash/new"><b><Num n={fresh} /></b><span>từ chưa học</span></a>
+        <a className="tile" href="#/learn/wrong"><b><Num n={wrong} /></b><span>câu sai cần ôn</span></a>
+        <div className="tile"><b><Icon n="flame" s={22} /> <Num n={streak} /></b><span>ngày liên tiếp</span></div>
       </div>
 
       {(weak || dq > 0) && (

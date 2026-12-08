@@ -3,6 +3,7 @@ import { vocab, partQs } from '../data';
 import { stats, weakParts } from '../queue';
 import { DAY, dayKey, startOfDay, pct } from '../util';
 import { masteryLabel } from '../srs';
+import { Num } from '../components/Fx';
 
 export default function Stats() {
   const p = useProgress(); const m = stats(p); const lv = levelOf(p.xp); const streak = streakOf(p.log);
@@ -26,8 +27,8 @@ export default function Stats() {
     <div className="page">
       <h1>Thống kê</h1>
       <div className="tiles">
-        <div className="tile"><b>{streak}</b><span>ngày liên tiếp</span></div><div className="tile"><b>{p.xp}</b><span>XP · cấp {lv.lv}</span></div>
-        <div className="tile"><b>{reviews}</b><span>lượt ôn thẻ</span></div><div className="tile"><b>{pct(okQ, totalQ)}%</b><span>câu đúng ({okQ}/{totalQ})</span></div>
+        <div className="tile"><b><Num n={streak} /></b><span>ngày liên tiếp</span></div><div className="tile"><b><Num n={p.xp} /></b><span>XP · cấp {lv.lv}</span></div>
+        <div className="tile"><b><Num n={reviews} /></b><span>lượt ôn thẻ</span></div><div className="tile"><b><Num n={pct(okQ, totalQ)} />%</b><span>câu đúng ({okQ}/{totalQ})</span></div>
       </div>
       <section className="card-s"><h3>Độ thuộc từ vựng</h3>
         <div className="stack" role="img" aria-label="Phân bố độ thuộc">{(['mature', 'young', 'learning', 'new'] as const).map((k) => <i key={k} className={`s-${k}`} style={{ flexGrow: m[k] }} title={`${masteryLabel[k]}: ${m[k]}`} />)}</div>

@@ -7,16 +7,19 @@ import { gradeCard, type Grade } from '../srs';
 import { actions, useProgress } from '../store';
 import { fmtDue } from '../util';
 import { speak } from '../tts';
+import { play } from '../sfx';
 
 export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; onGrade: (g: Grade) => void }) {
   const p = useProgress(); const dir = p.settings.dir;
   const [flip, setFlip] = useState(false);
+  const sfxFlip = (f: boolean) => { play('flip'); setFlip(f); };
+  const grade = (g: Grade) => { play(g); onGrade(g); };
   useEffect(() => { setFlip(false); if (p.settings.autoSpeak && dir !== 'vi-en') speak(v.word, p.settings.rate); }, [v.id]);
   const prev = (g: Grade) => fmtDue(gradeCard(card, g).due);
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setFlip((f) => !f); }
-      else if (flip && e.key === '1') onGrade('again'); else if (flip && e.key === '2') onGrade('good'); else if (flip && e.key === '3') onGrade('easy');
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); play('flip'); setFlip((f) => !f); }
+      else if (flip && e.key === '1') grade('again'); else if (flip && e.key === '2') grade('good'); else if (flip && e.key === '3') grade('easy');
       else if (e.key.toLowerCase() === 'h') actions.toggleHard(v.id);
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
@@ -28,7 +31,7 @@ export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; 
     : <><p className="big word">{v.word}</p><div onClick={(e) => e.stopPropagation()}><Speak text={v.word} /></div><p className="muted">Tự nhớ nghĩa rồi bấm Lật thẻ</p></>;
   return (
     <div className="card-wrap">
-      <div className={`flash ${flip ? 'flipped' : ''}`} onClick={() => setFlip(!flip)} role="button" tabIndex={0} aria-label="Lật thẻ">
+      <div className={`flash ${flip ? 'flipped' : ''}`} onClick={() => sfxFlip(!flip)} role="button" tabIndex={0} aria-label="Lật thẻ">
         <div className="face front">{front}</div>
         <div className="face back" onClick={(e) => e.stopPropagation()} aria-hidden={!flip}>
           <p className="big word">{v.word} <Speak text={v.word} /></p>
@@ -41,12 +44,12 @@ export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; 
         </div>
       </div>
       {!flip ? (
-        <button type="button" className="btn primary wide big-btn" onClick={() => setFlip(true)}><Icon n="flip" /> Lật thẻ <kbd>Space</kbd></button>
+        <button type="button" className="btn primary wide big-btn" onClick={() => sfxFlip(true)}><Icon n="flip" /> Lật thẻ <kbd>Space</kbd></button>
       ) : (
         <div className="grades">
-          <button type="button" className="btn g-again" onClick={() => onGrade('again')}><b>Chưa nhớ</b><small>{prev('again')} <kbd>1</kbd></small></button>
-          <button type="button" className="btn g-good" onClick={() => onGrade('good')}><b>Đã nhớ</b><small>{prev('good')} <kbd>2</kbd></small></button>
-          <button type="button" className="btn g-easy" onClick={() => onGrade('easy')}><b>Rất dễ</b><small>{prev('easy')} <kbd>3</kbd></small></button>
+          <button type="button" className="btn g-again" onClick={() => grade('again')}><b>Chưa nhớ</b><small>{prev('again')} <kbd>1</kbd></small></button>
+          <button type="button" className="btn g-good" onClick={() => grade('good')}><b>Đã nhớ</b><small>{prev('good')} <kbd>2</kbd></small></button>
+          <button type="button" className="btn g-easy" onClick={() => grade('easy')}><b>Rất dễ</b><small>{prev('easy')} <kbd>3</kbd></small></button>
         </div>
       )}
     </div>

@@ -8,6 +8,8 @@ import Icon from './Icon';
 import type { Grade } from '../srs';
 import { pct } from '../util';
 import { stop } from '../tts';
+import { play } from '../sfx';
+import { useEffect } from 'react';
 
 export default function Runner({ items, title, back = '#/', emptyMsg }: { items: Item[]; title: string; back?: string; emptyMsg?: string }) {
   const p = useProgress();
@@ -27,6 +29,8 @@ export default function Runner({ items, title, back = '#/', emptyMsg }: { items:
   const answered = (ok: boolean) => { stop(); stat.current.qs++; if (ok) stat.current.ok++; setI(i + 1); };
 
   const sum = useMemo(() => ({ ...stat.current }), [i >= queue.length]);
+  const finished = queue.length > 0 && i >= queue.length;
+  useEffect(() => { if (finished) play('finish'); }, [finished]);
   if (!queue.length) return <div className="empty"><h2>{emptyMsg ?? 'Chưa có mục nào để học'}</h2><a className="btn primary" href={back}>Quay lại</a></div>;
   if (i >= queue.length) {
     const xp = p.xp - sum.xp0; const mins = Math.max(1, Math.round((Date.now() - sum.t0) / 60000));

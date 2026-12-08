@@ -15,7 +15,7 @@ export interface Card { stage: number; due: number; lapses: number; reps: number
 export interface QRec { n: number; ok: number; box: number; due: number; wrong: boolean; last: number }
 export interface DayLog { xp: number; cards: number; qs: number; ok: number; newCards: number; ms: number }
 export interface Settings {
-  goal: number; newPerDay: number; dir: 'en-vi' | 'vi-en' | 'cloze'; rate: number; theme: 'auto' | 'light' | 'dark'; autoSpeak: boolean; sound: boolean;
+  goal: number; newPerDay: number; dir: 'en-vi' | 'vi-en' | 'cloze'; rate: number; theme: 'auto' | 'light' | 'dark'; autoSpeak: boolean; sound: boolean; volume: number;
 }
 export interface TestRec { t: number; score: number; total: number; secs: number; byPart: Record<string, [number, number]> }
 export interface Progress { v: 1; cards: Record<number, Card>; qs: Record<string, QRec>; log: Record<string, DayLog>; settings: Settings; xp: number; tests: TestRec[] }

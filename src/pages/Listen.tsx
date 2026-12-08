@@ -7,6 +7,8 @@ import QuestionView from '../components/QuestionView';
 import Icon from '../components/Icon';
 import { go } from '../router';
 import { pct } from '../util';
+import { play } from '../sfx';
+import { useEffect } from 'react';
 
 const PN = (id: string) => sortedParts.find((p) => p.id === id)?.name ?? id;
 const L = 'ABCD';
@@ -56,6 +58,7 @@ function Run({ query }: { query: URLSearchParams }) {
   const [gi, setGi] = useState(0); const [ans, setAns] = useState<Record<string, number>>({}); const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [done, setDone] = useState(false); const [showTr, setShowTr] = useState(false); const saved = useRef(false); const t0 = useRef(Date.now());
   const g = groups[gi] as (LGroup & { part: string }) | undefined;
+  useEffect(() => { if (done) play('finish'); }, [done]);
   const allQs = groups.flatMap((x) => x.qs.map((q) => ({ q, part: x.part })));
   if (!groups.length) return <div className="page"><div className="empty"><h2>Không có đoạn audio nào</h2><a className="btn primary" href="#/listen">Quay lại</a></div></div>;
 

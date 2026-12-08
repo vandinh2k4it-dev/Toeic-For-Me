@@ -1,6 +1,12 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { applyTheme } from './store';
+import '@fontsource/be-vietnam-pro/latin-500.css';
+import '@fontsource/be-vietnam-pro/latin-ext-500.css';
+import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+import '@fontsource/be-vietnam-pro/latin-600.css';
+import '@fontsource/be-vietnam-pro/latin-ext-600.css';
+import '@fontsource/be-vietnam-pro/vietnamese-600.css';
 import './styles.css';
 applyTheme();
 createRoot(document.getElementById('root')!).render(<App />);

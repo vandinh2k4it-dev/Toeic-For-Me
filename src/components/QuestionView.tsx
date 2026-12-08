@@ -6,6 +6,7 @@ import { actions, useProgress } from '../store';
 import { dialogueSegs, speak, stop, ttsSupported, type Seg } from '../tts';
 import { vocabById } from '../data';
 import AudioBar from './AudioBar';
+import { play } from '../sfx';
 import Scene from './Scene';
 
 const L = 'ABCD';
@@ -36,7 +37,8 @@ export default function QuestionView({ selected, q, onDone, exam, nextLabel = 'T
 
   const pick = (i: number) => {
     if (done) return;
-    if (exam) { setPicked(i); onDone?.(i === q.a, i); return; }
+    if (exam) { play('tick'); setPicked(i); onDone?.(i === q.a, i); return; }
+    play(i === q.a ? 'ok' : 'bad');
     setPicked(i); actions.answer(q, i === q.a, Date.now() - t0.current); onPick?.(i === q.a, i);
   };
   const next = () => { onDone?.(picked === q.a, picked ?? -1); };
