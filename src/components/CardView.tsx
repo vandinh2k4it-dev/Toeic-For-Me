@@ -12,9 +12,9 @@ import { play } from '../sfx';
 export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; onGrade: (g: Grade) => void }) {
   const p = useProgress(); const dir = p.settings.dir;
   const [flip, setFlip] = useState(false);
-  const auto = p.settings.autoSpeak;
+  const auto = p.settings.speakFlip;
   const sfxFlip = (f: boolean) => { play('flip'); setFlip(f); if (f && auto) speak(v.word, p.settings.rate); };
-  const toggleAuto = () => { actions.setSettings({ autoSpeak: !auto }); if (!auto) speak(v.word, p.settings.rate); else stop(); };
+  const toggleAuto = () => { actions.setSettings({ speakFlip: !auto }); if (!auto) speak(v.word, p.settings.rate); else stop(); };
   const grade = (g: Grade) => { play(g); onGrade(g); };
   useEffect(() => { setFlip(false); }, [v.id]);
   const prev = (g: Grade) => fmtDue(gradeCard(card, g).due);
@@ -31,7 +31,7 @@ export default function CardView({ v, card, onGrade }: { v: Vocab; card?: Card; 
   const front = dir === 'cloze'
     ? <><p className="cloze"><Blank text={v.q} /></p><p className="muted">Điền từ còn thiếu</p></>
     : dir === 'vi-en' ? <><p className="big">{v.meaning}</p><p className="muted">Nhớ lại từ tiếng Anh</p></>
-    : <><p className="big word">{v.word}</p><div onClick={(e) => e.stopPropagation()}><Speak text={v.word} /></div><p className="muted">Tự nhớ nghĩa rồi bấm Lật thẻ</p></>;
+    : <><p className="big word">{v.word}</p><p className="muted">Tự nhớ nghĩa rồi bấm Lật thẻ</p></>;
   return (
     <div className="card-wrap">
       <div className="card-tools"><button type="button" className={`switch ${auto ? 'on' : ''}`} role="switch" aria-checked={auto} onClick={toggleAuto} title="Phím tắt: P"><i /><span>Phát âm khi lật thẻ</span></button></div>

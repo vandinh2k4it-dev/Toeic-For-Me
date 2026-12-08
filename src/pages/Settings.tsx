@@ -28,7 +28,7 @@ export default function Settings() {
         <h3>Thẻ ghi nhớ</h3>
         <div className="field"><span>Mặt trước của thẻ<small>Chọn cách tự kiểm tra</small></span>
           <div className="seg">{([['en-vi', 'Anh → nghĩa'], ['vi-en', 'Nghĩa → Anh'], ['cloze', 'Điền câu']] as const).map(([k, l]) => <button key={k} className={s.dir === k ? 'on' : ''} onClick={() => actions.setSettings({ dir: k })}>{l}</button>)}</div></div>
-        <label className="field"><span>Tự phát âm khi lật thẻ<small>Cũng có công tắc ngay trên thẻ (phím P)</small></span><input type="checkbox" checked={s.autoSpeak} onChange={(e) => actions.setSettings({ autoSpeak: e.target.checked })} /></label>
+        <label className="field"><span>Tự phát âm khi lật thẻ<small>Cũng có công tắc ngay trên thẻ (phím P)</small></span><input type="checkbox" checked={s.speakFlip} onChange={(e) => actions.setSettings({ speakFlip: e.target.checked })} /></label>
         {ttsSupported && <label className="field"><span>Tốc độ đọc<small>{s.rate.toFixed(1)}×</small></span><input type="range" min="0.6" max="1.2" step="0.1" value={s.rate} onChange={(e) => actions.setSettings({ rate: +e.target.value })} onMouseUp={() => speak('Please review the invoice before Friday.', s.rate)} onTouchEnd={() => speak('Please review the invoice before Friday.', s.rate)} /></label>}
       </section>
       <section className="card-s">

@@ -6,7 +6,7 @@ import { play, setSfxConfig } from './sfx';
 import { toast } from './ui';
 
 const KEY = 'toeic.v1';
-export const defaultSettings: Settings = { goal: 40, newPerDay: 12, dir: 'en-vi', rate: 0.9, theme: 'auto', autoSpeak: true, sound: true, volume: 0.7 };
+export const defaultSettings: Settings = { goal: 40, newPerDay: 12, dir: 'en-vi', rate: 0.9, theme: 'auto', speakFlip: true, sound: true, volume: 0.7 };
 const blank = (): Progress => ({ v: 1, cards: {}, qs: {}, log: {}, settings: { ...defaultSettings }, xp: 0, tests: [] });
 
 function load(): Progress {
